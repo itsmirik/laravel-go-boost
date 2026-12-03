@@ -1,0 +1,4 @@
+/app
+*.out
+.DS_Store
+*.db
