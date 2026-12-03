@@ -66,11 +66,14 @@ claude mcp add laravel-boost -- laravel mcp:start boost
 | Tool | What it does |
 |---|---|
 | `application-info` | App name, environment, Go and Laravel for Go versions, database driver, and every Go module it's built with |
+| `browser-logs` | Console errors, warnings, and uncaught exceptions from pages open in a browser (local only) |
 | `database-connections` | The default and named connections, with their drivers. Passwords and URL options are never shown |
 | `database-schema` | Every table with its columns, or one table with its indexes and foreign keys |
 | `database-query` | Runs one read-only statement and returns up to 1,000 rows as JSON |
 | `list-routes` | Routes with methods, URIs, names, handlers, and middleware, filtered by method, path, or name |
 | `get-absolute-url` | The absolute URL for a path or a named route |
+| `get-config` | Config values by dot key, such as `app.url` or `database`. Secrets are hidden |
+| `list-config-keys` | Every config key in dot notation, without values |
 | `last-error` | The newest error-level entry in the log files |
 | `read-log-entries` | The newest log entries, oldest first |
 | `search-docs` | Searches the Laravel for Go docs that match the installed framework version |
@@ -80,6 +83,14 @@ claude mcp add laravel-boost -- laravel mcp:start boost
 ### How `database-query` stays read-only
 
 It accepts one statement that starts with `SELECT`, `WITH`, `EXPLAIN`, `SHOW`, `DESCRIBE`, `PRAGMA` (without `=`), or `VALUES`. Every statement also runs in a transaction that is always rolled back. A write that gets past the keyword check, such as `WITH x AS (...) DELETE FROM users`, is still undone.
+
+### Config
+
+`get-config` shows the application's `config.Config` as dot keys, such as `database.connections.reporting.url`. Values under keys named like a secret show as `(hidden)` when set. That covers `key`, `secret`, `token`, `password`, `credentials`, `headers` and `dsn`, so `app.key`, `slack.bot_token` and `tracing.headers` are hidden. URLs lose their password and query string.
+
+### Browser logs
+
+In local development (`APP_ENV=local`), `boost.New()` adds a small script to every HTML page that the web middleware serves, including rendered views. The script sends the page's `console.error` and `console.warn` calls, uncaught errors, and unhandled promise rejections to `POST /_boost/browser-logs`. They're written to `storage/logs/browser.log`, and `browser-logs` reads them. Outside local development, neither the script nor the route exists.
 
 ### Logs
 
@@ -94,6 +105,11 @@ Both text and JSON log formats work.
 ### Docs
 
 `search-docs` reads the `docs` folder of the `go.laravel.com` version your application is built with, from Go's module cache. It also follows a local `replace` directive.
+
+### Not ported
+
+- `list-artisan-commands`: Laravel for Go doesn't let packages read the command list, and agents can run `go run . list` themselves.
+- `tinker`: Go has no REPL to run code inside the application.
 
 ## Testing
 
@@ -112,8 +128,10 @@ client.CallTool("database-schema", map[string]any{"table": "users"}).
 [`examples/app`](examples/app) is a minimal application with Boost installed:
 
 ```shell
-DATABASE_URL=sqlite:boost-example.db LOG_CHANNEL=stderr,daily go run ./examples/app mcp:start boost
+APP_ENV=local DATABASE_URL=sqlite:boost-example.db LOG_CHANNEL=stderr,daily go run ./examples/app mcp:start boost
 ```
+
+To try `browser-logs`, serve it with the same variables and `serve`, then open the home page, whose scripts fail on purpose.
 
 ## License
 

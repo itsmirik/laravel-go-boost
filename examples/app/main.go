@@ -1,7 +1,10 @@
 // Command app is a minimal Laravel for Go application with Boost installed,
 // for trying Boost's tools with an agent:
 //
-//	DATABASE_URL=sqlite:boost-example.db LOG_CHANNEL=stderr,daily go run ./examples/app mcp:start boost
+//	APP_ENV=local DATABASE_URL=sqlite:boost-example.db LOG_CHANNEL=stderr,daily go run ./examples/app mcp:start boost
+//
+// Serve it with the same variables and `serve`, open it in a browser, then
+// call browser-logs.
 package main
 
 import (
@@ -17,7 +20,22 @@ import (
 	boost "github.com/itsmirik/laravel-go-boost"
 )
 
-func home(*web.Request) *web.Response { return web.Text("Hello from the Boost example") }
+// home is a page whose scripts fail, so browser-logs has something to show
+// when APP_ENV=local.
+func home(*web.Request) *web.Response {
+	return web.HTML(`<!DOCTYPE html>
+<html>
+<head><title>Boost example</title></head>
+<body>
+<h1>Hello from the Boost example</h1>
+<script>
+console.warn("This warning reaches browser-logs");
+console.error("This error reaches browser-logs");
+setTimeout(() => { undefinedFunction(); });
+</script>
+</body>
+</html>`)
+}
 
 func main() {
 	laravel.Run(laravel.Options{

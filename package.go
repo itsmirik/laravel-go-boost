@@ -34,15 +34,26 @@ func New() *Package {
 // router the package receives lists every route, whichever group added it.
 type installed struct {
 	router *routing.Router
+	// browserLogs reports whether pages send their console output to
+	// browser-logs, which they do only in local development.
+	browserLogs bool
 }
 
-// Register records the application's router for list-routes.
+// Register records the application's router for list-routes. In local
+// development it also injects the browser logger into HTML pages and adds
+// the route that receives what they report.
 func (*Package) Register(app *laravel.Registrar) error {
-	state := &installed{}
+	state := &installed{browserLogs: app.Config().App.Env == config.Local}
 	app.Services(state)
 	app.Bare(func(route *routing.Router, _ *config.Config) {
 		state.router = route
+		if state.browserLogs {
+			route.Post(browserLogsPath, receiveBrowserLogs)
+		}
 	})
+	if state.browserLogs {
+		app.Middleware(func(m *laravel.Middleware) { m.Web.Append(browserLogger{}) })
+	}
 
 	return nil
 }
