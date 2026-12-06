@@ -28,6 +28,10 @@ const guidelinesText = `# Laravel Boost
 - Use ` + "`search-docs`" + ` before changes that depend on Laravel for Go APIs, behavior or configuration. It searches the docs bundled with the exact framework version in go.mod, which beat memory and the web while the framework moves fast.
 - Search by topic, such as "route model binding" or "queue retries", and search again with other words when results miss.
 
+## Project Rules
+- This project may keep committed, area-grouped rules in ` + "`.ai/rules`" + `. Before you plan or edit a file, open ` + "`.ai/rules/index.md`" + ` when it exists, read every rule file whose globs cover the paths in scope, and grep ` + "`.ai/rules`" + ` for keywords a path match would miss. If ` + "`.ai/rules`" + ` doesn't exist, continue without it.
+- Use ` + "`record-rule`" + ` only when the user explicitly asks to record or remember a rule for the team.
+
 ## Console
 - Run the application's commands with ` + "`{console}`" + `, such as ` + "`{console} route:list`" + `. Use ` + "`{console} list`" + ` to discover commands and ` + "`{console} <command> --help`" + ` for their options.
 `

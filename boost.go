@@ -14,7 +14,7 @@ package boost
 import mcp "github.com/itsmirik/laravel-go-mcp"
 
 // Version is the server version agents see.
-const Version = "0.3.0"
+const Version = "0.4.0"
 
 const instructions = `Laravel Boost inspects the Laravel for Go application you are working on.
 Prefer these tools to guessing: read the database schema before writing queries or migrations,
@@ -36,6 +36,7 @@ func Server() *mcp.Server {
 			listRoutesTool(),
 			lastErrorTool(),
 			readLogEntriesTool(),
+			recordRuleTool(),
 			searchDocsTool(),
 		)
 }

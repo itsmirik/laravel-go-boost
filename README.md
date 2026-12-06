@@ -51,7 +51,7 @@ It asks which agents to configure, preselecting those your project or machine us
 - **MCP server configuration**: lists Boost's server as `laravel-boost` in each agent's MCP configuration, started with `go run . mcp:start boost`. Other servers and settings in those files are kept.
 - **AI guidelines**: adds a `<laravel-boost-guidelines>` block to `AGENTS.md` telling agents when to use each tool. New Laravel for Go applications' `CLAUDE.md` imports `AGENTS.md`, and they already ship agent skills, so Boost adds only what's missing. Running it again replaces the block.
 
-Choices are saved in `boost.json`. Skip the questions with `--mcp`, `--guidelines` and `-n`, which configures the detected agents. Pass `--handle` if you installed the server under another name than `boost`.
+Choices are saved in `boost.json`. After upgrading Boost, run `go run . boost:update` to rewrite the guidelines block with the new version's guidance; it leaves MCP configuration alone. Skip the questions with `--mcp`, `--guidelines` and `-n`, which configures the detected agents. Pass `--handle` if you installed the server under another name than `boost`.
 
 | Agent | MCP configuration |
 | --- | --- |
@@ -87,6 +87,7 @@ Agents run `go run .`, not the `laravel` command: on many machines `laravel` is 
 | `list-config-keys` | Every config key in dot notation, without values |
 | `last-error` | The newest error-level entry in the log files |
 | `read-log-entries` | The newest log entries, oldest first |
+| `record-rule` | Records a team rule in `.ai/rules`, by glob, when the user asks. Same format as laravel/boost, so PHP and Go projects share it |
 | `search-docs` | Searches the Laravel for Go docs that match the installed framework version |
 
 `database-schema` and `database-query` take an optional `connection` to use a named connection from `database-connections`.
@@ -121,6 +122,7 @@ Both text and JSON log formats work.
 
 - `list-artisan-commands`: Laravel for Go doesn't let packages read the command list, and agents can run `go run . list` themselves.
 - `tinker`: Go has no REPL to run code inside the application.
+- Agent skills and third-party package guidelines: new Laravel for Go applications already ship seven agent skills in `.agents/skills/`.
 
 ## Testing
 

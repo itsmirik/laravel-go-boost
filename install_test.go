@@ -77,6 +77,10 @@ func server(t *testing.T, path, key string) map[string]any {
 	return entry
 }
 
+func laraveltestAnswerAgents(agents string) laraveltest.CommandOption {
+	return laraveltest.Answer(agentsQuestion, agents)
+}
+
 func install(app *laraveltest.Client, agents string, options ...string) *laraveltest.CommandResult {
 	return app.Command(strings.Join(append([]string{"boost:install", "--mcp", "--guidelines"}, options...), " "),
 		laraveltest.Answer(agentsQuestion, agents))
