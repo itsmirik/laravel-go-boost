@@ -54,6 +54,7 @@ func (*Package) Register(app *laravel.Registrar) error {
 	if state.browserLogs {
 		app.Middleware(func(m *laravel.Middleware) { m.Web.Append(browserLogger{}) })
 	}
+	app.Commands(&installCommand{basePath: app.Config().App.BasePath})
 
 	return nil
 }

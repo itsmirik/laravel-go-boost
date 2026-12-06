@@ -8,13 +8,13 @@
 //
 //	mcp.New().Local("boost", boost.Server())
 //
-// Then point your agent at `laravel mcp:start boost`.
+// Then run `go run . boost:install` to point your agents at it.
 package boost
 
 import mcp "github.com/itsmirik/laravel-go-mcp"
 
 // Version is the server version agents see.
-const Version = "0.2.0"
+const Version = "0.3.0"
 
 const instructions = `Laravel Boost inspects the Laravel for Go application you are working on.
 Prefer these tools to guessing: read the database schema before writing queries or migrations,
