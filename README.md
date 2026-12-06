@@ -40,26 +40,37 @@ Serve Boost with `Local` only. Never use `Web`: `database-query` reads any data 
 
 ## Connecting your agent
 
-Agents start the server with `laravel mcp:start boost`, or `go run . mcp:start boost` where the `laravel` CLI isn't installed. Run it from your application's directory.
-
-**Claude Code:**
+Run `boost:install` from your application's directory:
 
 ```shell
-claude mcp add laravel-boost -- laravel mcp:start boost
+go run . boost:install
 ```
 
-**Cursor, and other agents that read `.mcp.json`:**
+It asks which agents to configure, preselecting those your project or machine uses, and which features to install:
 
-```json
-{
-    "mcpServers": {
-        "laravel-boost": {
-            "command": "laravel",
-            "args": ["mcp:start", "boost"]
-        }
-    }
-}
-```
+- **MCP server configuration**: lists Boost's server as `laravel-boost` in each agent's MCP configuration, started with `go run . mcp:start boost`. Other servers and settings in those files are kept.
+- **AI guidelines**: adds a `<laravel-boost-guidelines>` block to `AGENTS.md` telling agents when to use each tool. New Laravel for Go applications' `CLAUDE.md` imports `AGENTS.md`, and they already ship agent skills, so Boost adds only what's missing. Running it again replaces the block.
+
+Choices are saved in `boost.json`. Skip the questions with `--mcp`, `--guidelines` and `-n`, which configures the detected agents. Pass `--handle` if you installed the server under another name than `boost`.
+
+| Agent | MCP configuration |
+| --- | --- |
+| Amp | `.amp/settings.json` |
+| Antigravity | `.agents/mcp_config.json` |
+| Claude Code | `.mcp.json` |
+| Codex | `.codex/config.toml` |
+| Cursor | `.cursor/mcp.json` |
+| GitHub Copilot | `.vscode/mcp.json` |
+| Grok Build | `.grok/config.toml` |
+| Junie | `.junie/mcp/mcp.json` |
+| Kiro | `.kiro/settings/mcp.json` |
+| OpenCode | `opencode.json` or `opencode.jsonc` |
+| Pi | `.pi/mcp.json` |
+| Zed | `.zed/settings.json` |
+
+A JSON file with comments is never rewritten: `boost:install` prints the entry to add by hand and exits with an error.
+
+Agents run `go run .`, not the `laravel` command: on many machines `laravel` is PHP's Laravel installer, which can't run a Go application's commands.
 
 ## Tools
 
